@@ -12,6 +12,18 @@ export interface WorkerEnv {
   WEB3FORMS_ACCESS_KEY?: string;
 }
 
+interface LeadAttribution {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  gclid?: string;
+  fbclid?: string;
+  referrer?: string;
+  landing_page?: string;
+}
+
 interface LeadPayload {
   name?: string;
   phone?: string;
@@ -21,7 +33,33 @@ interface LeadPayload {
   website?: string;
   lang?: string;
   pageUrl?: string;
+  attribution?: LeadAttribution;
   submittedAt?: string;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function formatSourceSummary(attr?: LeadAttribution): string {
+  if (!attr || typeof attr !== 'object') return 'Direct';
+  const utmParts = [attr.utm_source, attr.utm_medium, attr.utm_campaign]
+    .map((v) => (v || '').trim().slice(0, 80))
+    .filter(Boolean);
+  const tags: string[] = [];
+  if (attr.gclid) tags.push('[Google Ads gclid]');
+  if (attr.fbclid) tags.push('[Meta fbclid]');
+
+  if (utmParts.length > 0) {
+    return [utmParts.join(' / '), ...tags].join(' ');
+  }
+  if (tags.length > 0) {
+    return tags.join(' ');
+  }
+  if (attr.referrer && attr.referrer.trim()) {
+    return attr.referrer.trim().slice(0, 150);
+  }
+  return 'Direct';
 }
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -176,6 +214,8 @@ export default {
       const location = (body.location || 'mun. Chișinău').trim().slice(0, 120);
       const details = (body.details || '-').trim().slice(0, 500);
       const lang = (body.lang || 'ro').trim().slice(0, 5);
+      const pageUrl = (body.pageUrl || 'https://automacara.md/').trim().slice(0, 250);
+      const sourceSummary = formatSourceSummary(body.attribution);
 
       if (!name || !phone) {
         return Response.json(
@@ -192,6 +232,8 @@ export default {
           format,
           location,
           lang,
+          source: sourceSummary,
+          pageUrl,
           timestamp: new Date().toISOString()
         })
       );
@@ -199,14 +241,17 @@ export default {
       let deliveredVia = 'workers_log';
 
       if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+        const cleanPhoneLink = phone.replace(/[^\d+]/g, '');
         const text = [
-          '🏗 *SOLICITARE NOUĂ — AUTOMACARA.MD*',
-          `• *Nume / Companie:* ${name}`,
-          `• *Telefon:* ${phone}`,
-          `• *Format:* ${format}`,
-          `• *Locație:* ${location}`,
-          `• *Detalii:* ${details}`,
-          `• *Limbă:* ${lang.toUpperCase()}`
+          '🏗 <b>SOLICITARE NOUĂ — AUTOMACARA.MD</b>',
+          `• <b>Nume / Companie:</b> ${escapeHtml(name)}`,
+          `• <b>Telefon:</b> <a href="tel:${escapeHtml(cleanPhoneLink)}">${escapeHtml(phone)}</a>`,
+          `• <b>Format:</b> ${escapeHtml(format)}`,
+          `• <b>Locație:</b> ${escapeHtml(location)}`,
+          `• <b>Detalii:</b> ${escapeHtml(details)}`,
+          `• <b>Limbă:</b> ${escapeHtml(lang.toUpperCase())}`,
+          `• <b>Sursă trafic:</b> ${escapeHtml(sourceSummary)}`,
+          `• <b>Pagină:</b> ${escapeHtml(pageUrl)}`
         ].join('\n');
 
         const tgRes = await fetch(
@@ -217,7 +262,8 @@ export default {
             body: JSON.stringify({
               chat_id: env.TELEGRAM_CHAT_ID,
               text,
-              parse_mode: 'Markdown'
+              parse_mode: 'HTML',
+              disable_web_page_preview: true
             })
           }
         );

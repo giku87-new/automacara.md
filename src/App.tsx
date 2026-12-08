@@ -22,13 +22,15 @@ import {
   type Lang,
   type SeoHub
 } from './content';
+import {
+  captureAttribution,
+  getAttribution,
+  initTracking,
+  trackEvent,
+  trackPageView
+} from './tracking';
 
-declare global {
-  interface Window {
-    dataLayer?: Record<string, unknown>[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+export { trackEvent };
 
 export interface AppProps {
   initialLang?: Lang;
@@ -68,19 +70,6 @@ function detectInitialRoute(
   return { lang, articleSlug, hubSlug };
 }
 
-export function trackEvent(eventName: string, params: Record<string, unknown> = {}) {
-  if (typeof window === 'undefined') return;
-  try {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: eventName, ...params });
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, params);
-    }
-  } catch {
-    // Ignore analytics errors
-  }
-}
-
 export default function App(props: AppProps) {
   const { initialLang, initialArticleSlug, initialHubSlug } = props;
   const initialRoute = detectInitialRoute(initialLang, initialArticleSlug, initialHubSlug);
@@ -107,6 +96,11 @@ export default function App(props: AppProps) {
     !activeArticle && activeHubSlug ? SEO_HUBS.find((h) => h.slug === activeHubSlug) : undefined;
 
   useEffect(() => {
+    captureAttribution();
+    initTracking();
+  }, []);
+
+  useEffect(() => {
     if (typeof document === 'undefined') return;
     document.documentElement.lang = lang;
     if (activeArticle) {
@@ -115,6 +109,9 @@ export default function App(props: AppProps) {
       document.title = lang === 'ro' ? activeHub.metaTitleRo : activeHub.metaTitleRu;
     } else {
       document.title = t.metaTitle;
+    }
+    if (typeof window !== 'undefined') {
+      trackPageView(window.location.pathname, document.title);
     }
   }, [lang, activeArticle, activeHub, t.metaTitle]);
 
@@ -222,6 +219,7 @@ export default function App(props: AppProps) {
       website: formData.website,
       lang,
       pageUrl: typeof window !== 'undefined' ? window.location.href : 'https://automacara.md/',
+      attribution: getAttribution(),
       submittedAt: new Date().toISOString()
     };
 

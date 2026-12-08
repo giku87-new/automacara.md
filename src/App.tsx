@@ -13,7 +13,15 @@ import {
   Send,
   MessageCircle
 } from 'lucide-react';
-import { BLOG_ARTICLES, LOAD_RADIUS_TABLE, UI_CONTENT, type BlogArticle, type Lang } from './content';
+import {
+  BLOG_ARTICLES,
+  LOAD_RADIUS_TABLE,
+  SEO_HUBS,
+  UI_CONTENT,
+  type BlogArticle,
+  type Lang,
+  type SeoHub
+} from './content';
 
 declare global {
   interface Window {
@@ -25,16 +33,23 @@ declare global {
 export interface AppProps {
   initialLang?: Lang;
   initialArticleSlug?: string | null;
+  initialHubSlug?: string | null;
 }
 
-function detectInitialRoute(defaultLang?: Lang, defaultSlug?: string | null): {
+function detectInitialRoute(
+  defaultLang?: Lang,
+  defaultArticleSlug?: string | null,
+  defaultHubSlug?: string | null
+): {
   lang: Lang;
   articleSlug: string | null;
+  hubSlug: string | null;
 } {
   if (typeof window === 'undefined') {
     return {
       lang: defaultLang ?? 'ro',
-      articleSlug: defaultSlug ?? null
+      articleSlug: defaultArticleSlug ?? null,
+      hubSlug: defaultHubSlug ?? null
     };
   }
   const path = window.location.pathname;
@@ -43,10 +58,14 @@ function detectInitialRoute(defaultLang?: Lang, defaultSlug?: string | null): {
   const isRuPath = path === '/ru' || path.startsWith('/ru/');
   const lang: Lang = queryLang === 'ru' || isRuPath ? 'ru' : defaultLang ?? 'ro';
 
-  const blogMatch = path.match(/\/blog\/([^/]+)/);
-  const articleSlug = blogMatch?.[1] ?? params.get('article') ?? defaultSlug ?? null;
+  const blogMatch = path.match(/\/(?:ru\/)?blog\/([^/]+)/);
+  const articleSlug = blogMatch?.[1] ?? params.get('article') ?? defaultArticleSlug ?? null;
 
-  return { lang, articleSlug };
+  const cleanSeg = path.replace(/^\/ru\/?/, '/').replace(/^\/+|\/+$/g, '');
+  const matchedHub = !articleSlug ? SEO_HUBS.find((h) => h.slug === cleanSeg) : undefined;
+  const hubSlug = matchedHub?.slug ?? defaultHubSlug ?? null;
+
+  return { lang, articleSlug, hubSlug };
 }
 
 export function trackEvent(eventName: string, params: Record<string, unknown> = {}) {
@@ -63,10 +82,11 @@ export function trackEvent(eventName: string, params: Record<string, unknown> = 
 }
 
 export default function App(props: AppProps) {
-  const { initialLang, initialArticleSlug } = props;
-  const initialRoute = detectInitialRoute(initialLang, initialArticleSlug);
+  const { initialLang, initialArticleSlug, initialHubSlug } = props;
+  const initialRoute = detectInitialRoute(initialLang, initialArticleSlug, initialHubSlug);
   const [lang, setLang] = useState<Lang>(initialRoute.lang);
   const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(initialRoute.articleSlug);
+  const [activeHubSlug, setActiveHubSlug] = useState<string | null>(initialRoute.hubSlug);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -75,23 +95,28 @@ export default function App(props: AppProps) {
     phone: '',
     format: 'Schimb Complet (8 ore)',
     location: '',
-    details: ''
+    details: '',
+    website: ''
   });
 
   const t = UI_CONTENT[lang];
   const activeArticle: BlogArticle | undefined = activeArticleSlug
     ? BLOG_ARTICLES.find((a) => a.slug === activeArticleSlug)
     : undefined;
+  const activeHub: SeoHub | undefined =
+    !activeArticle && activeHubSlug ? SEO_HUBS.find((h) => h.slug === activeHubSlug) : undefined;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.documentElement.lang = lang;
     if (activeArticle) {
       document.title = `${lang === 'ro' ? activeArticle.titleRo : activeArticle.titleRu} | automacara.md`;
+    } else if (activeHub) {
+      document.title = lang === 'ro' ? activeHub.metaTitleRo : activeHub.metaTitleRu;
     } else {
       document.title = t.metaTitle;
     }
-  }, [lang, activeArticle, t.metaTitle]);
+  }, [lang, activeArticle, activeHub, t.metaTitle]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -99,6 +124,7 @@ export default function App(props: AppProps) {
       const next = detectInitialRoute();
       setLang(next.lang);
       setActiveArticleSlug(next.articleSlug);
+      setActiveHubSlug(next.hubSlug);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -108,9 +134,12 @@ export default function App(props: AppProps) {
     setLang(nextLang);
     trackEvent('switch_language', { lang: nextLang });
     if (typeof window !== 'undefined') {
+      const prefix = nextLang === 'ru' ? '/ru' : '';
       let nextUrl = nextLang === 'ru' ? '/ru/' : '/';
       if (activeArticleSlug) {
-        nextUrl = `/blog/${activeArticleSlug}/${nextLang === 'ru' ? '?lang=ru' : ''}`;
+        nextUrl = `${prefix}/blog/${activeArticleSlug}/`;
+      } else if (activeHubSlug) {
+        nextUrl = `${prefix}/${activeHubSlug}/`;
       }
       window.history.pushState({}, '', nextUrl);
     }
@@ -118,18 +147,33 @@ export default function App(props: AppProps) {
 
   const handleOpenArticle = (slug: string, e?: React.MouseEvent) => {
     if (e) e.preventDefault();
+    setActiveHubSlug(null);
     setActiveArticleSlug(slug);
     trackEvent('view_blog_article', { slug, lang });
     if (typeof window !== 'undefined') {
-      const nextUrl = `/blog/${slug}/${lang === 'ru' ? '?lang=ru' : ''}`;
+      const nextUrl = `${lang === 'ru' ? '/ru' : ''}/blog/${slug}/`;
       window.history.pushState({}, '', nextUrl);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const handleCloseArticle = (e?: React.MouseEvent) => {
+  const handleOpenHub = (slug: string, e?: React.MouseEvent) => {
     if (e) e.preventDefault();
     setActiveArticleSlug(null);
+    setActiveHubSlug(slug);
+    setOpenFaq(0);
+    trackEvent('view_service_hub', { slug, lang });
+    if (typeof window !== 'undefined') {
+      const nextUrl = `${lang === 'ru' ? '/ru' : ''}/${slug}/`;
+      window.history.pushState({}, '', nextUrl);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleCloseSubpage = (e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    setActiveArticleSlug(null);
+    setActiveHubSlug(null);
     if (typeof window !== 'undefined') {
       const nextUrl = lang === 'ru' ? '/ru/' : '/';
       window.history.pushState({}, '', nextUrl);
@@ -138,14 +182,18 @@ export default function App(props: AppProps) {
 
   const scrollToContactWithFormat = (formatTitle: string) => {
     setFormData((prev) => ({ ...prev, format: formatTitle }));
-    if (activeArticleSlug) {
+    if (activeArticleSlug || activeHubSlug) {
       setActiveArticleSlug(null);
+      setActiveHubSlug(null);
+      if (typeof window !== 'undefined') {
+        window.history.pushState({}, '', lang === 'ru' ? '/ru/' : '/');
+      }
     }
     trackEvent('select_collaboration_format', { format: formatTitle, lang });
     setTimeout(() => {
       const el = document.getElementById('contact');
       if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 60);
+    }, 80);
   };
 
   const getWhatsAppUrl = (customText?: string) => {
@@ -171,6 +219,7 @@ export default function App(props: AppProps) {
       format: formData.format,
       location: formData.location.trim() || 'mun. Chișinău',
       details: formData.details.trim(),
+      website: formData.website,
       lang,
       pageUrl: typeof window !== 'undefined' ? window.location.href : 'https://automacara.md/',
       submittedAt: new Date().toISOString()
@@ -212,7 +261,7 @@ export default function App(props: AppProps) {
           <a
             href={lang === 'ru' ? '/ru/' : '/'}
             onClick={(e) => {
-              if (activeArticleSlug) handleCloseArticle(e);
+              if (activeArticleSlug || activeHubSlug) handleCloseSubpage(e);
             }}
             className="flex items-center gap-3 shrink-0 group"
             aria-label="S.R.L. LIBERCONS PRIM - automacara.md"
@@ -230,42 +279,72 @@ export default function App(props: AppProps) {
           <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-[#1B2028]">
             <a
               href="#servicii"
-              onClick={() => activeArticleSlug && setActiveArticleSlug(null)}
+              onClick={() => {
+                if (activeArticleSlug || activeHubSlug) {
+                  setActiveArticleSlug(null);
+                  setActiveHubSlug(null);
+                }
+              }}
               className="hover:text-[#EA580C] transition-colors"
             >
               {t.nav.services}
             </a>
             <a
               href="#specificatii"
-              onClick={() => activeArticleSlug && setActiveArticleSlug(null)}
+              onClick={() => {
+                if (activeArticleSlug || activeHubSlug) {
+                  setActiveArticleSlug(null);
+                  setActiveHubSlug(null);
+                }
+              }}
               className="hover:text-[#EA580C] transition-colors"
             >
               {t.nav.specs}
             </a>
             <a
               href="#colaborare"
-              onClick={() => activeArticleSlug && setActiveArticleSlug(null)}
+              onClick={() => {
+                if (activeArticleSlug || activeHubSlug) {
+                  setActiveArticleSlug(null);
+                  setActiveHubSlug(null);
+                }
+              }}
               className="hover:text-[#EA580C] transition-colors"
             >
               {t.nav.packages}
             </a>
             <a
               href="#blog"
-              onClick={() => activeArticleSlug && setActiveArticleSlug(null)}
+              onClick={() => {
+                if (activeArticleSlug || activeHubSlug) {
+                  setActiveArticleSlug(null);
+                  setActiveHubSlug(null);
+                }
+              }}
               className="hover:text-[#EA580C] transition-colors"
             >
               {t.nav.blog}
             </a>
             <a
               href="#intrebari"
-              onClick={() => activeArticleSlug && setActiveArticleSlug(null)}
+              onClick={() => {
+                if (activeArticleSlug || activeHubSlug) {
+                  setActiveArticleSlug(null);
+                  setActiveHubSlug(null);
+                }
+              }}
               className="hover:text-[#EA580C] transition-colors"
             >
               {t.nav.faq}
             </a>
             <a
               href="#contact"
-              onClick={() => activeArticleSlug && setActiveArticleSlug(null)}
+              onClick={() => {
+                if (activeArticleSlug || activeHubSlug) {
+                  setActiveArticleSlug(null);
+                  setActiveHubSlug(null);
+                }
+              }}
               className="hover:text-[#EA580C] transition-colors"
             >
               {t.nav.contact}
@@ -322,7 +401,7 @@ export default function App(props: AppProps) {
             <div className="mb-8">
               <a
                 href={lang === 'ru' ? '/ru/#blog' : '/#blog'}
-                onClick={handleCloseArticle}
+                onClick={handleCloseSubpage}
                 className="inline-flex items-center gap-2 text-sm font-bold text-[#EA580C] hover:text-[#1B2028] transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -399,6 +478,113 @@ export default function App(props: AppProps) {
               </div>
             </div>
           </article>
+        </main>
+      ) : activeHub ? (
+        /* DEDICATED SEO SERVICE HUB VIEW */
+        <main className="flex-1 bg-white">
+          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-8">
+            <div>
+              <a
+                href={lang === 'ru' ? '/ru/#servicii' : '/#servicii'}
+                onClick={handleCloseSubpage}
+                className="inline-flex items-center gap-2 text-sm font-bold text-[#EA580C] hover:text-[#1B2028] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>{t.blog.backToSite}</span>
+              </a>
+            </div>
+
+            <figure className="relative rounded-xl overflow-hidden border border-[#D6D6D0] bg-[#1B2028] shadow-sm">
+              <img
+                src={activeHub.image}
+                alt={lang === 'ro' ? activeHub.titleRo : activeHub.titleRu}
+                width={1280}
+                height={960}
+                fetchPriority="high"
+                className="w-full h-[240px] sm:h-[360px] object-cover object-center block"
+              />
+            </figure>
+
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 border-l-4 border-[#EA580C] pl-3 text-xs font-extrabold uppercase tracking-widest text-[#525866]">
+                {lang === 'ro' ? activeHub.eyebrowRo : activeHub.eyebrowRu}
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-black text-[#1B2028] tracking-tight leading-tight">
+                {lang === 'ro' ? activeHub.titleRo : activeHub.titleRu}
+              </h1>
+              <p className="text-base sm:text-lg text-[#434A57] leading-relaxed">
+                {lang === 'ro' ? activeHub.introRo : activeHub.introRu}
+              </p>
+            </div>
+
+            <div className="bg-[#F4F4F2] border border-[#D6D6D0] rounded-xl p-6 space-y-3">
+              {(lang === 'ro' ? activeHub.highlightsRo : activeHub.highlightsRu).map((h, idx) => (
+                <div key={idx} className="flex items-start gap-2.5 text-sm sm:text-base text-[#1B2028] font-medium">
+                  <Check className="w-5 h-5 text-[#EA580C] stroke-[2.5] shrink-0 mt-0.5" />
+                  <span>{h}</span>
+                </div>
+              ))}
+              <div className="pt-3 mt-3 border-t border-[#D6D6D0] text-xs sm:text-sm font-extrabold text-[#EA580C]">
+                {lang === 'ro' ? activeHub.recommendedFormatRo : activeHub.recommendedFormatRu}
+              </div>
+            </div>
+
+            {/* Hub FAQ */}
+            <div className="space-y-4">
+              <h2 className="text-xl sm:text-2xl font-black text-[#1B2028]">{t.faq.title}</h2>
+              <div className="space-y-3">
+                {(lang === 'ro' ? activeHub.faqRo : activeHub.faqRu).map((item, idx) => (
+                  <div key={idx} className="bg-white border border-[#D6D6D0] rounded-lg overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1B2028] hover:bg-[#F8F8F6] cursor-pointer"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`w-5 h-5 text-[#EA580C] shrink-0 transition-transform ${
+                          openFaq === idx ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {openFaq === idx && (
+                      <div className="px-5 pb-4 pt-1 text-sm sm:text-base text-[#434A57] border-t border-[#E4E4E0] leading-relaxed">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Hub CTA Box */}
+            <div className="bg-[#1B2028] text-white rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+              <div className="space-y-1.5">
+                <div className="text-xs font-bold uppercase tracking-widest text-[#F57C00]">
+                  S.R.L. „LIBERCONS PRIM” • IDNO: 1021600012320 • INST
+                </div>
+                <h3 className="text-xl font-black">{t.contact.title}</h3>
+                <p className="text-sm text-gray-300">{t.footer.location} • 24/7</p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-3 shrink-0 w-full sm:w-auto">
+                <a
+                  href="tel:069547396"
+                  onClick={() => trackEvent('click_phone_primary', { placement: 'service_hub', hub: activeHub.slug, lang })}
+                  className="inline-flex items-center justify-center gap-2 bg-[#EA580C] hover:bg-[#D9460F] text-white font-bold text-sm px-5 py-3 rounded-md transition-colors"
+                >
+                  <Phone className="w-4 h-4 fill-current" />
+                  <span>069 547 396</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => scrollToContactWithFormat(t.packages.items[1].title)}
+                  className="inline-flex items-center justify-center gap-2 bg-white hover:bg-gray-100 text-[#1B2028] font-bold text-sm px-5 py-3 rounded-md cursor-pointer transition-colors"
+                >
+                  <span>{t.hero.ctaQuote}</span>
+                </button>
+              </div>
+            </div>
+          </section>
         </main>
       ) : (
         /* MAIN 6-SECTION LANDING PAGE */
@@ -607,21 +793,37 @@ export default function App(props: AppProps) {
                   </div>
 
                   <div className="divide-y divide-[#E4E4E0]">
-                    {t.services.items.map((srv, idx) => (
-                      <div key={idx} className="py-5 first:pt-2 flex items-start gap-4 sm:gap-6">
-                        <span className="text-2xl sm:text-3xl font-black text-[#EA580C] shrink-0 w-10">
-                          {srv.num}
-                        </span>
-                        <div className="space-y-1.5">
-                          <h3 className="text-lg sm:text-xl font-extrabold text-[#1B2028]">
-                            {srv.title}
-                          </h3>
-                          <p className="text-sm sm:text-base text-[#434A57] leading-relaxed">
-                            {srv.desc}
-                          </p>
+                    {t.services.items.map((srv, idx) => {
+                      const hubHref = `${lang === 'ru' ? '/ru' : ''}/${srv.hubSlug}/`;
+                      return (
+                        <div key={idx} className="py-5 first:pt-2 flex items-start gap-4 sm:gap-6">
+                          <span className="text-2xl sm:text-3xl font-black text-[#EA580C] shrink-0 w-10">
+                            {srv.num}
+                          </span>
+                          <div className="space-y-1.5">
+                            <h3 className="text-lg sm:text-xl font-extrabold text-[#1B2028]">
+                              <a
+                                href={hubHref}
+                                onClick={(e) => handleOpenHub(srv.hubSlug, e)}
+                                className="hover:text-[#EA580C] transition-colors"
+                              >
+                                {srv.title}
+                              </a>
+                            </h3>
+                            <p className="text-sm sm:text-base text-[#434A57] leading-relaxed">
+                              {srv.desc}
+                            </p>
+                            <a
+                              href={hubHref}
+                              onClick={(e) => handleOpenHub(srv.hubSlug, e)}
+                              className="inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-[#EA580C] hover:text-[#1B2028] pt-1 transition-colors"
+                            >
+                              {t.services.detailCta}
+                            </a>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -723,7 +925,7 @@ export default function App(props: AppProps) {
                   const excerpt = lang === 'ro' ? article.excerptRo : article.excerptRu;
                   const category = lang === 'ro' ? article.categoryRo : article.categoryRu;
                   const readTime = lang === 'ro' ? article.readTimeRo : article.readTimeRu;
-                  const href = `/blog/${article.slug}/${lang === 'ru' ? '?lang=ru' : ''}`;
+                  const href = `${lang === 'ru' ? '/ru' : ''}/blog/${article.slug}/`;
 
                   return (
                     <article
@@ -941,7 +1143,8 @@ export default function App(props: AppProps) {
                                 phone: '',
                                 format: 'Schimb Complet (8 ore)',
                                 location: '',
-                                details: ''
+                                details: '',
+                                website: ''
                               });
                             }}
                             className="inline-flex items-center justify-center px-4 py-2.5 rounded-md border border-[#D6D6D0] text-xs sm:text-sm font-bold text-[#434A57] hover:text-[#1B2028] cursor-pointer"
@@ -952,6 +1155,16 @@ export default function App(props: AppProps) {
                       </div>
                     ) : (
                       <form onSubmit={handleFormSubmit} className="space-y-4">
+                        <input
+                          type="text"
+                          name="website"
+                          value={formData.website}
+                          onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                          tabIndex={-1}
+                          autoComplete="off"
+                          aria-hidden="true"
+                          className="hidden"
+                        />
                         <div>
                           <h3 className="text-xl font-black text-[#1B2028]">{t.contact.formTitle}</h3>
                           <p className="text-xs sm:text-sm text-[#525866] mt-0.5">{t.contact.formSubtitle}</p>

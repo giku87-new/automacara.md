@@ -353,24 +353,29 @@ export const UI_CONTENT = {
       eyebrow: 'CAPABILITĂȚI OPERAȚIONALE',
       title: 'Gama de servicii de ridicare',
       photoCaption: 'Manopere de precizie cu operator autorizat INST în mun. Chișinău și Republica Moldova',
+      detailCta: 'Detalii serviciu →',
       items: [
         {
           num: '01.',
+          hubSlug: 'montaj-structuri-metalice-chisinau',
           title: 'Montaj structuri metalice și prefabricate',
           desc: 'Grinzi de beton, piloni, ferme industriale, panouri sandwich, acoperișuri de hale și elemente prefabricate.'
         },
         {
           num: '02.',
+          hubSlug: 'descarcare-containere-chisinau',
           title: 'Descărcare și încărcare TIR-uri și containere',
           desc: 'Containere maritime 20ft/40ft, module de birou, rezervoare metalice, echipamente ambalate și paleți cu materiale grele.'
         },
         {
           num: '03.',
+          hubSlug: 'ridicare-materiale-inaltime-chisinau',
           title: 'Ridicare materiale la înălțime',
           desc: 'Cărămidă, fier beton, cofraje, sticlă pentru fațadă, utilaje HVAC și echipamente de șantier până la 40–48 m.'
         },
         {
           num: '04.',
+          hubSlug: 'relocare-utilaje-industriale',
           title: 'Relocări utilaje industriale',
           desc: 'Strunguri, generatoare de mare putere, transformatoare electrice, prese și linii de producție.'
         }
@@ -545,24 +550,29 @@ export const UI_CONTENT = {
       eyebrow: 'ВЫПОЛНЯЕМЫЕ РАБОТЫ',
       title: 'Спектр услуг по подъему и монтажу',
       photoCaption: 'Высокоточные грузоподъемные работы с оператором INST в мун. Кишинев и по всей Молдове',
+      detailCta: 'Подробнее об услуге →',
       items: [
         {
           num: '01.',
+          hubSlug: 'montaj-structuri-metalice-chisinau',
           title: 'Монтаж металлоконструкций и ЖБИ',
           desc: 'Железобетонные балки, колонны, промышленные фермы, сэндвич-панели, кровля ангаров и сборные конструкции.'
         },
         {
           num: '02.',
+          hubSlug: 'descarcare-containere-chisinau',
           title: 'Разгрузка и погрузка фур и контейнеров',
           desc: 'Морские контейнеры 20/40 фт, модульные бытовки, металлические емкости, тяжелое оборудование и паллеты.'
         },
         {
           num: '03.',
+          hubSlug: 'ridicare-materiale-inaltime-chisinau',
           title: 'Подача стройматериалов на высоту',
           desc: 'Кирпич, арматура, опалубка, фасадное остекление, чиллеры HVAC и оборудование на высоту до 40–48 м.'
         },
         {
           num: '04.',
+          hubSlug: 'relocare-utilaje-industriale',
           title: 'Перемещение промышленного оборудования',
           desc: 'Станки, мощные генераторы, силовые трансформаторы, прессы и производственные линии.'
         }
@@ -686,3 +696,251 @@ export const UI_CONTENT = {
     }
   }
 } as const;
+
+export interface SeoHub {
+  slug: string;
+  image: string;
+  eyebrowRo: string;
+  eyebrowRu: string;
+  titleRo: string;
+  titleRu: string;
+  metaTitleRo: string;
+  metaTitleRu: string;
+  metaDescRo: string;
+  metaDescRu: string;
+  introRo: string;
+  introRu: string;
+  highlightsRo: string[];
+  highlightsRu: string[];
+  recommendedFormatRo: string;
+  recommendedFormatRu: string;
+  faqRo: { q: string; a: string }[];
+  faqRu: { q: string; a: string }[];
+}
+
+export const SEO_HUBS: SeoHub[] = [
+  {
+    slug: 'descarcare-containere-chisinau',
+    image: '/crane-container.jpg',
+    eyebrowRo: 'SERVICIU DEDICAT • CHIȘINĂU & MOLDOVA',
+    eyebrowRu: 'СПЕЦИАЛИЗИРОВАННАЯ УСЛУГА • КИШИНЕВ И МОЛДОВА',
+    titleRo: 'Descărcare containere și TIR-uri cu automacara 25 Tone în Chișinău',
+    titleRu: 'Разгрузка контейнеров и фур автокраном 25 тонн в Кишиневе',
+    metaTitleRo: 'Descărcare Containere și TIR-uri cu Automacara 25T Chișinău | automacara.md',
+    metaTitleRu: 'Разгрузка Контейнеров и Фур Автокраном 25Т Кишинев | automacara.md',
+    metaDescRo: 'Prestare servicii de automacara XCMG 25 Tone pentru descărcare și încărcare containere maritime 20ft/40ft, module și TIR-uri în Chișinău 24/7 (~45 min). Factură TVA.',
+    metaDescRu: 'Услуги автокрана XCMG 25 тонн для разгрузки и погрузки морских контейнеров 20/40 фт, бытовок и фур в Кишиневе 24/7 (~45 мин). Оплата с НДС.',
+    introRo: 'Asigurăm descărcarea și poziționarea de precizie a containerelor maritime (20ft și 40ft), modulelor de birou, rezervoarelor și paleților grei direct din TIR, în orice sector din mun. Chișinău și în toată Republica Moldova.',
+    introRu: 'Выполняем точную разгрузку и установку морских контейнеров (20 и 40 фт), модульных бытовок, емкостей и тяжелых паллет с длинномеров в любом секторе Кишинева и по всей Молдове.',
+    highlightsRo: [
+      'Capacitate optimă pentru containere goale sau încărcate (până la 9t la rază de 8 m, 15t la 5 m)',
+      'Sosire rapidă ~45 min în Chișinău pentru a evita staționarea TIR-urilor',
+      'Operator autorizat INST cu experiență în manevre în spații industriale restrânse',
+      'Format Intervenție Rapidă (2–3 ore) sau Schimb Complet (8 ore) cu factură fiscală TVA'
+    ],
+    highlightsRu: [
+      'Оптимальная грузоподъемность для пустых и груженых контейнеров (до 9т на вылете 8 м, 15т на 5 м)',
+      'Быстрое прибытие ~45 мин по Кишиневу без простоев длинномеров',
+      'Аттестованный оператор INST с опытом работы в плотной городской застройке',
+      'Форматы: Срочный выезд (2–3 часа) или Полная смена (8 часов), накладная с НДС'
+    ],
+    recommendedFormatRo: 'Intervenție Rapidă (2–3 ore) • Estimare în 1 min la 069 547 396',
+    recommendedFormatRu: 'Срочный выезд (2–3 часа) • Расчет за 1 мин по тел. 069 547 396',
+    faqRo: [
+      {
+        q: 'Cât spațiu este necesar pentru descărcarea unui container de 40ft?',
+        a: 'Automacaraua XCMG 25T necesită o zonă fermă de calare de aproximativ 6,0 m lățime, ideal poziționată paralel cu TIR-ul la o rază de lucru de 5–8 metri.'
+      },
+      {
+        q: 'Puteți descărca și poziționa containerul peste un gard sau în spatele curții?',
+        a: 'Da. Cu brațul telescopic de 40–48 m putem trece peste obstacole sau garduri, în limitele diagramei de sarcină Hirschmann LMI.'
+      },
+      {
+        q: 'Eliberați factură fiscală cu TVA pentru firmele de logistică și importatori?',
+        a: 'Da, S.R.L. „LIBERCONS PRIM” (IDNO: 1021600012320) emite contract și factură fiscală cu TVA (e-Factura).'
+      }
+    ],
+    faqRu: [
+      {
+        q: 'Сколько места нужно для разгрузки 40-футового контейнера?',
+        a: 'Для установки опор автокрана XCMG 25Т требуется ровная твердая площадка шириной около 6,0 м, желательно параллельно фуре на вылете 5–8 м.'
+      },
+      {
+        q: 'Можно ли перенести контейнер через забор вглубь участка?',
+        a: 'Да, телескопическая стрела 40–48 м позволяет подавать груз через препятствия в пределах безопасной диаграммы Hirschmann LMI.'
+      },
+      {
+        q: 'Выдаете ли вы налоговую накладную с НДС для логистических компаний?',
+        a: 'Да, S.R.L. „LIBERCONS PRIM” (IDNO: 1021600012320) предоставляет договор и налоговую накладную с НДС (e-Factura).'
+      }
+    ]
+  },
+  {
+    slug: 'montaj-structuri-metalice-chisinau',
+    image: '/crane-hero.jpg',
+    eyebrowRo: 'CONSTRUCȚII & HALE INDUSTRIALE • MOLDOVA',
+    eyebrowRu: 'СТРОИТЕЛЬСТВО И ПРОМЫШЛЕННЫЕ АНГАРЫ • МОЛДОВА',
+    titleRo: 'Montaj structuri metalice și prefabricate cu automacara XCMG 25 Tone',
+    titleRu: 'Монтаж металлоконструкций и ЖБИ автокраном XCMG 25 Тонн',
+    metaTitleRo: 'Montaj Structuri Metalice & Prefabricate Automacara 25T Chișinău | automacara.md',
+    metaTitleRu: 'Монтаж Металлоконструкций и ЖБИ Автокраном 25Т Кишинев | automacara.md',
+    metaDescRo: 'Prestare servicii de automacara XCMG 25 Tone pentru montaj hale metalice, grinzi de beton, piloni, ferme și panouri sandwich în Chișinău și Moldova. Operator INST, TVA.',
+    metaDescRu: 'Услуги автокрана XCMG 25 тонн для монтажа металлоконструкций, ангаров, ЖБИ балок, колонн и сэндвич-панелей в Кишиневе и Молдове. Оператор INST, НДС.',
+    introRo: 'Executăm manevre de înaltă precizie pentru montajul halelor metalice, grinzilor din beton armat, pilonilor, fermelor și acoperișurilor industriale în Chișinău și în toate raioanele Moldovei.',
+    introRu: 'Выполняем высокоточный монтаж металлических ангаров, железобетонных балок, колонн, ферм и кровельных перекрытий в Кишиневе и во всех районах Молдовы.',
+    highlightsRo: [
+      'Braț telescopic 40 m + extensie Jib până la 48 m pentru acoperișuri înalte și deschideri mari',
+      'Rotație continuă 360° și micro-viteze hidraulice pentru alinierea exactă la șuruburi',
+      'Monitorizare permanentă a sarcinii și razei prin senzori computerizați Hirschmann LMI',
+      'Disponibilitate pe Schimb Complet (8 ore) și contracte B2B cu e-Factura TVA'
+    ],
+    highlightsRu: [
+      'Телескопическая стрела 40 м + гусек Jib до 48 м для высоких пролетов',
+      'Плавный поворот 360° и точное позиционирование для стыковки болтовых узлов',
+      'Контроль грузового момента и вылета через систему Hirschmann LMI',
+      'Удобная работа по сменам 8 часов и долгосрочным B2B договорам с НДС'
+    ],
+    recommendedFormatRo: 'Schimb Complet (8 ore) sau Contract B2B • 069 547 396',
+    recommendedFormatRu: 'Полная смена (8 часов) или B2B договор • 069 547 396',
+    faqRo: [
+      {
+        q: 'Este potrivit utilajul XCMG 25T pentru montajul fermelor unei hale industriale?',
+        a: 'Da, combinația dintre brațul de 40–48 m și controlul hidraulic fin îl face ideal pentru ferme, pane, grinzi și panouri sandwich.'
+      },
+      {
+        q: 'Lucrați și în afara municipiului Chișinău pentru montaj de hale?',
+        a: 'Da, intervenim pe întreg teritoriul Republicii Moldova (Orhei, Strășeni, Ialoveni, Anenii Noi, Bălți etc.).'
+      },
+      {
+        q: 'Se poate programa automacaraua pe mai multe zile consecutive?',
+        a: 'Da, oferim formatul Proiecte B2B / Termen Lung cu prioritate la programare și facturare consolidată.'
+      }
+    ],
+    faqRu: [
+      {
+        q: 'Подходит ли автокран XCMG 25Т для монтажа ферм промышленного ангара?',
+        a: 'Да, стрела 40–48 м и плавная гидравлика позволяют точно монтировать фермы, балки и сэндвич-панели.'
+      },
+      {
+        q: 'Выезжаете ли вы на монтаж за пределы Кишинева?',
+        a: 'Да, работаем по всей территории Республики Молдова (Оргеев, Страшены, Яловены, Новые Анены, Бельцы и др.).'
+      },
+      {
+        q: 'Можно ли забронировать автокран на несколько дней подряд?',
+        a: 'Да, для подрядчиков предусмотрен формат долгосрочного B2B сотрудничества с приоритетной подачей.'
+      }
+    ]
+  },
+  {
+    slug: 'ridicare-materiale-inaltime-chisinau',
+    image: '/crane-hero.jpg',
+    eyebrowRo: 'ALIMENTARE ȘANTIERE • BRAȚ 40–48 M',
+    eyebrowRu: 'ПОДАЧА НА ЭТАЖИ • СТРЕЛА 40–48 М',
+    titleRo: 'Ridicare materiale de construcție la înălțime în Chișinău (până la 48 m)',
+    titleRu: 'Подъем стройматериалов на высоту в Кишиневе (стрела до 48 м)',
+    metaTitleRo: 'Ridicare Materiale la Înălțime cu Automacara 48m Chișinău | automacara.md',
+    metaTitleRu: 'Подъем Стройматериалов на Высоту Автокраном 48м Кишинев | automacara.md',
+    metaDescRo: 'Prestare servicii de automacara XCMG 25T pentru ridicare paleți cărămidă, fier beton, sticlă fațadă și echipamente HVAC la etaje superioare în Chișinău 24/7.',
+    metaDescRu: 'Услуги автокрана XCMG 25Т для подъема кирпича, арматуры, фасадного стекла и оборудования HVAC на верхние этажи в Кишиневе 24/7.',
+    introRo: 'Alimentăm rapid etajele superioare și acoperișurile clădirilor din Chișinău cu paleți de cărămidă, BCA, fier beton, cofraje, pachete de sticlă fațadă și echipamente HVAC.',
+    introRu: 'Оперативно подаем на верхние этажи и кровли зданий в Кишиневе поддоны с кирпичом, газоблоком, арматурой, опалубкой, фасадным стеклом и вентиляционным оборудованием HVAC.',
+    highlightsRo: [
+      'Înălțime maximă de ridicare până la 48 m cu extensie Jib instalată',
+      'Intervenții inclusiv seara sau în weekend în zonele urbane aglomerate din Chișinău',
+      'Evaluare prealabilă a razei de lucru și a spațiului de calare de ~6 m',
+      'Operator autorizat INST + echipament verificat pentru lucru în siguranță'
+    ],
+    highlightsRu: [
+      'Максимальная высота подъема до 48 м с установленным гуськом Jib',
+      'Возможна работа в вечернее время и выходные дни в плотной застройке Кишинева',
+      'Предварительная проверка вылета стрелы и площадки под опоры (~6 м)',
+      'Аттестованный оператор INST и сертифицированная система безопасности LMI'
+    ],
+    recommendedFormatRo: 'Intervenție 2–3 ore sau Schimb 8 ore • 069 547 396',
+    recommendedFormatRu: 'Выезд 2–3 часа или Смена 8 часов • 069 547 396',
+    faqRo: [
+      {
+        q: 'Până la ce etaj ajunge automacaraua cu braț 40–48 m?',
+        a: 'În funcție de distanța față de fațadă (raza de lucru), brațul de 40–48 m deservește cu ușurință clădiri de până la 10–14 niveluri pentru sarcini de 0,6–2,2 tone.'
+      },
+      {
+        q: 'Lucrați și în centrul Chișinăului noaptea sau în weekend?',
+        a: 'Da, dispeceratul și utilajul sunt active 24/7, inclusiv pentru manevre nocturne unde traficul diurn nu permite staționarea.'
+      },
+      {
+        q: 'Cum verificăm dacă sarcina ajunge pe acoperiș?',
+        a: 'Trimiteți pe WhatsApp/Viber la 069 547 396 greutatea paletului/unității HVAC și distanța de la locul de parcare al macaralei.'
+      }
+    ],
+    faqRu: [
+      {
+        q: 'До какого этажа достает стрела 40–48 м?',
+        a: 'В зависимости от вылета стрелы от фасада здания, кран уверенно обслуживает дома до 10–14 этажей для грузов массой от 0,6 до 2,2 тонн.'
+      },
+      {
+        q: 'Возможен ли ночной подъем или работа в выходные в центре Кишинева?',
+        a: 'Да, мы работаем 24/7 и регулярно выполняем ночные смены на центральных улицах города.'
+      },
+      {
+        q: 'Как заранее проверить, достанет ли кран до нужной точки кровли?',
+        a: 'Отправьте вес груза и фото объекта в WhatsApp/Viber на 069 547 396 для проверки за 1 минуту.'
+      }
+    ]
+  },
+  {
+    slug: 'relocare-utilaje-industriale',
+    image: '/crane-hero.jpg',
+    eyebrowRo: 'INDUSTRIE, ENERGIE & HVAC • B2B',
+    eyebrowRu: 'ПРОМЫШЛЕННОСТЬ, ЭНЕРГЕТИКА И HVAC • B2B',
+    titleRo: 'Relocare și poziționare utilaje industriale, generatoare și transformatoare',
+    titleRu: 'Перемещение и установка промышленных станков, генераторов и трансформаторов',
+    metaTitleRo: 'Relocare Utilaje Industriale, Generatoare & Transformatoare 25T | automacara.md',
+    metaTitleRu: 'Перемещение Промышленного Оборудования и Генераторов 25Т | automacara.md',
+    metaDescRo: 'Prestare servicii de automacara XCMG 25 Tone pentru mutare și instalare generatoare, transformatoare electrice, chillere HVAC și strunguri industriale în Moldova.',
+    metaDescRu: 'Услуги автокрана XCMG 25 тонн для погрузки и монтажа генераторов, трансформаторов, чиллеров HVAC и промышленных станков в Кишиневе и Молдове.',
+    introRo: 'Realizăm ridicarea, descărcarea și poziționarea millimetrică pentru generatoare diesel de mare putere, transformatoare electrice, chillere HVAC, prese și linii tehnologice.',
+    introRu: 'Выполняем подъем, разгрузку и точную установку на фундамент дизель-генераторов, силовых трансформаторов, чиллеров HVAC, прессов и производственных станков.',
+    highlightsRo: [
+      'Până la 25 t capacitate la rază scurtă (3 m) și 15 t la 5 m pentru echipamente compacte grele',
+      'Control computerizat Hirschmann LMI cu afișaj exact al sarcinii în timp real',
+      'Manevre controlate la milimetru pe fundații tehnice sau platforme de acoperiș',
+      'Documentație completă B2B: S.R.L. „LIBERCONS PRIM”, IDNO 1021600012320, Factură TVA'
+    ],
+    highlightsRu: [
+      'До 25 т грузоподъемности на малом вылете (3 м) и 15 т на 5 м для тяжелого оборудования',
+      'Бортовой контроль нагрузки Hirschmann LMI с точным отображением веса в реальном времени',
+      'Плавное опускание с точностью до миллиметра на анкерные фундаменты и кровли',
+      'Полный пакет B2B документов: S.R.L. „LIBERCONS PRIM”, IDNO 1021600012320, накладная с НДС'
+    ],
+    recommendedFormatRo: 'Intervenție Rapidă (2–3h) sau Schimb 8h • 069 547 396',
+    recommendedFormatRu: 'Выезд 2–3 часа или Смена 8ч • 069 547 396',
+    faqRo: [
+      {
+        q: 'Puteți ridica un generator sau transformator de 10–15 tone?',
+        a: 'Da, la o rază strânsă de 3–5 metri (cu automacaraua calată lângă camion și fundație), XCMG 25T ridică în siguranță 15–25 tone.'
+      },
+      {
+        q: 'Oferiți consultanță înainte de ziua montajului pentru utilaje scumpe?',
+        a: 'Da, operatorul nostru verifică accesul, poziția de calare și punctele de prindere pe baza fotografiilor sau fișei tehnice a utilajului.'
+      },
+      {
+        q: 'Lucrați cu plata prin transfer bancar după contract?',
+        a: 'Da, colaborăm oficial cu companii din energie, telecomunicații și industrie cu contract și factură fiscală TVA.'
+      }
+    ],
+    faqRu: [
+      {
+        q: 'Сможет ли автокран поднять генератор или трансформатор весом 10–15 тонн?',
+        a: 'Да, на малом вылете 3–5 метров от центра крана модель XCMG 25Т безопасно поднимает от 15 до 25 тонн.'
+      },
+      {
+        q: 'Возможна ли предварительная консультация перед монтажом дорогого оборудования?',
+        a: 'Да, наш оператор заранее оценивает подъезд, схему опор и строповку по фото и паспорту оборудования.'
+      },
+      {
+        q: 'Работаете ли вы по безналичному расчету по договору?',
+        a: 'Да, официально работаем с промышленными и энергетическими компаниями по договору с НДС.'
+      }
+    ]
+  }
+];

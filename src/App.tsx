@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Gallery from './Gallery';
 import {
   Phone,
   Check,
@@ -254,6 +255,7 @@ export default function App(props: AppProps) {
             >
               {t.nav.packages}
             </a>
+            {!activeArticle && !activeHub && <a href="#galerie" className="hover:text-[#EA580C] transition-colors">{lang === 'ru' ? 'Галерея' : 'Galerie'}</a>}
             <a
               href="#blog"
               onClick={() => {
@@ -770,6 +772,8 @@ export default function App(props: AppProps) {
               </div>
             </div>
           </section>
+
+          <Gallery lang={lang} />
 
           {/* SECTION 4: FORMATE DE COLABORARE & ARIE DE ACOPERIRE (#F4F4F2) */}
           <section id="colaborare" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">

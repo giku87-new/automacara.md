@@ -1,0 +1,11 @@
+# Automacara.md — configurarea galeriei. Un element pe fiecare rând.
+# Format: tip | miniatura | previzualizare | original sau YouTube | titlu RO | titlu RU
+# Folosește photo pentru fotografii și video pentru YouTube.
+# Miniatura WebP se încarcă lazy; previzualizarea doar pentru imaginea vizibilă.
+# Originalul se încarcă numai la apăsare; playerul YouTube numai la apăsare.
+# Pentru video, poți utiliza aceeași miniatură și previzualizare; source = URL YouTube.
+# Nu adăuga link-uri demonstrative din exterior în producție.
+photo | /gallery/crane-hero-thumb.webp | /gallery/crane-hero-preview.webp | /crane-hero.jpg | Automacara XCMG 25 Tone | Автокран XCMG 25 тонн
+photo | /gallery/crane-container-thumb.webp | /gallery/crane-container-preview.webp | /crane-container.jpg | Operațiuni de ridicare | Подъёмные работы
+# Exemplu (înlocuiește ID_UL_VIDEO cu linkul propriu și elimină #):
+# video | /gallery/crane-hero-thumb.webp | /gallery/crane-hero-preview.webp | https://www.youtube.com/watch?v=ID_UL_VIDEO | Filmare lucrare | Видео работ

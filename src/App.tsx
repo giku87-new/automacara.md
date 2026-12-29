@@ -580,7 +580,7 @@ export default function App(props: AppProps) {
           <Gallery lang={lang} />
 
           {/* 1B. INTRODUCTORY TITLE & ACTION BAR AFTER GALLERY */}
-          <section className="bg-white py-7 sm:py-10 border-b border-[#E4E4E0]">
+          <section className="bg-white py-4 sm:py-6 border-b border-[#E4E4E0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-[#F8F8F6] border border-[#D6D6D0] rounded-xl p-5 sm:p-7 lg:p-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -625,8 +625,8 @@ export default function App(props: AppProps) {
           </section>
 
           {/* SECTION 2: PARAMETRI TEHNICI — AUTOMACARA XCMG 25 TONE (#F4F4F2) */}
-          <section id="specificatii" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <section id="specificatii" className="bg-[#F4F4F2] py-8 sm:py-12 border-b border-[#E4E4E0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
               <div className="max-w-3xl space-y-2">
                 <div className="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">
                   {t.specs.eyebrow}
@@ -710,9 +710,9 @@ export default function App(props: AppProps) {
           </section>
 
           {/* SECTION 3: GAMA DE SERVICII DE RIDICARE (#FFFFFF) */}
-          <section id="servicii" className="bg-white py-14 sm:py-20 border-b border-[#E4E4E0]">
+          <section id="servicii" className="bg-white py-8 sm:py-12 border-b border-[#E4E4E0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 {/* Left Column: Natural Portrait Framing of Container Photo */}
                 <div className="lg:col-span-5">
                   <figure className="rounded-xl overflow-hidden border border-[#D6D6D0] bg-[#F4F4F2] shadow-sm">
@@ -780,8 +780,8 @@ export default function App(props: AppProps) {
           </section>
 
           {/* SECTION 4: FORMATE DE COLABORARE & ARIE DE ACOPERIRE (#F4F4F2) */}
-          <section id="colaborare" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <section id="colaborare" className="bg-[#F4F4F2] py-8 sm:py-12 border-b border-[#E4E4E0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
               <div className="max-w-3xl space-y-2">
                 <div className="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">
                   {t.packages.eyebrow}
@@ -856,8 +856,8 @@ export default function App(props: AppProps) {
           </section>
 
           {/* SECTION 5: BLOG TEHNIC & GHIDURI DE ȘANTIER (#FFFFFF) */}
-          <section id="blog" className="bg-white py-14 sm:py-20 border-b border-[#E4E4E0]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <section id="blog" className="bg-white py-8 sm:py-12 border-b border-[#E4E4E0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
               <div className="max-w-3xl space-y-2">
                 <div className="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">
                   {t.blog.eyebrow}
@@ -920,7 +920,7 @@ export default function App(props: AppProps) {
           </section>
 
           {/* FAQ SECTION (#F4F4F2) */}
-          <section id="intrebari" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">
+          <section id="intrebari" className="bg-[#F4F4F2] py-8 sm:py-12 border-b border-[#E4E4E0]">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
               <div className="space-y-2">
                 <div className="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">
@@ -961,9 +961,9 @@ export default function App(props: AppProps) {
           </section>
 
           {/* SECTION 6: CONTACT DIRECT 24/7 & CREDIBILITATE B2B (#1B2028 ANTRACIT) */}
-          <section id="contact" className="bg-[#1B2028] text-white py-14 sm:py-20">
+          <section id="contact" className="bg-[#1B2028] text-white py-8 sm:py-12">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 {/* Left Column: Direct Dispatch Channels & Legal Proof */}
                 <div className="lg:col-span-6 space-y-6">
                   <div className="text-xs font-extrabold uppercase tracking-widest text-[#F57C00]">

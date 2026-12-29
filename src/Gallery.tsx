@@ -49,32 +49,16 @@ export default function Gallery({ lang }: { lang: Lang }) {
   }
 
   return (
-    <section ref={section} id="galerie" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0] scroll-mt-24">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+    <section ref={section} id="galerie" className="bg-[#F4F4F2] py-5 sm:py-8 border-b border-[#E4E4E0] scroll-mt-24">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
         <div>
           <div className="text-xs font-extrabold uppercase tracking-widest text-[#EA580C]">{tr('PORTOFOLIU', 'ПОРТФОЛИО')}</div>
-          <h2 className="text-2xl sm:text-4xl font-black text-[#1B2028] tracking-tight mt-2">{tr('Lucrările noastre', 'Наши работы')}</h2>
-          <p className="text-sm text-[#525866] mt-2">{tr('Galerie foto și video', 'Фото- и видеогалерея')}</p>
+          <h2 className="text-2xl sm:text-4xl font-black text-[#1B2028] tracking-tight mt-1">{tr('Lucrările noastre', 'Наши работы')}</h2>
+          <p className="text-sm text-[#525866] mt-1">{tr('Galerie foto și video', 'Фото- и видеогалерея')}</p>
         </div>
         {status === 'idle' && <p className="text-sm text-[#525866]">{tr('Galeria se încarcă…', 'Галерея загружается…')}</p>}
         {status === 'error' && <p role="status" className="text-sm text-[#525866]">{tr('Galeria nu este disponibilă momentan.', 'Галерея временно недоступна.')}</p>}
-        {status === 'loaded' && <div className="rounded-xl bg-white border border-[#D6D6D0] p-3 sm:p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-3 justify-between">
-            <label className="block text-sm font-bold text-[#1B2028] flex-1">
-              {tr('Alege albumul foto-video', 'Выберите фото- и видеоальбом')}
-              <select value={album} onChange={e => { setAlbum(e.target.value); setIndex(0); setFilter('all'); }}
-                className="block mt-1 w-full rounded-lg border border-[#D6D6D0] p-3 bg-white text-[#1B2028]">
-                {albums.map(name => <option value={name} key={name}>{name}</option>)}
-              </select>
-            </label>
-            <div className="flex gap-2" role="group" aria-label={tr('Filtre media', 'Фильтр медиа')}>
-              {(['all', 'photo', 'video'] as const).map(kind => <button key={kind} type="button" aria-pressed={filter === kind}
-                onClick={() => { setFilter(kind); setIndex(0); }}
-                className={'px-3 py-2.5 rounded-lg text-sm font-bold border ' + (filter === kind ? 'bg-[#EA580C] text-white border-[#EA580C]' : 'bg-white text-[#1B2028] border-[#D6D6D0]')}>
-                {kind === 'all' ? tr('Toate', 'Все') : kind === 'photo' ? tr('Foto', 'Фото') : tr('Video', 'Видео')}
-              </button>)}
-            </div>
-          </div>
+        {status === 'loaded' && <div className="rounded-xl bg-white border border-[#D6D6D0] p-3 sm:p-4 space-y-2 sm:space-y-3">
           {current ? <>
             <div className="relative rounded-lg overflow-hidden bg-[#1B2028]">
               <button type="button" onClick={() => setOpened(current)} className="block w-full cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
@@ -96,7 +80,23 @@ export default function Gallery({ lang }: { lang: Lang }) {
                 {item.type === 'video' && <span className="absolute inset-0 grid place-items-center text-white"><Play size={24} fill="currentColor"/></span>}
               </button>)}
             </div>
-          </> : <p className="py-8 text-center text-sm text-[#525866]">{tr('Nu există încă materiale de acest tip în album.', 'В этом альбоме пока нет материалов этого типа.')}</p>}
+          </> : <p className="py-4 text-center text-sm text-[#525866]">{tr('Nu există încă materiale de acest tip în album.', 'В этом альбоме пока нет материалов этого типа.')}</p>}
+          <div className="flex flex-col sm:flex-row sm:items-end gap-2 sm:gap-3 justify-between border-t border-[#E4E4E0] pt-3">
+            <label className="block text-sm font-bold text-[#1B2028] flex-1">
+              {tr('Alege albumul foto-video', 'Выберите фото- и видеоальбом')}
+              <select value={album} onChange={e => { setAlbum(e.target.value); setIndex(0); setFilter('all'); }}
+                className="block mt-1 w-full rounded-lg border border-[#D6D6D0] p-2.5 min-h-11 bg-white text-[#1B2028]">
+                {albums.map(name => <option value={name} key={name}>{name}</option>)}
+              </select>
+            </label>
+            <div className="flex gap-2" role="group" aria-label={tr('Filtre media', 'Фильтр медиа')}>
+              {(['all', 'photo', 'video'] as const).map(kind => <button key={kind} type="button" aria-pressed={filter === kind}
+                onClick={() => { setFilter(kind); setIndex(0); }}
+                className={'px-3 py-2.5 rounded-lg text-sm font-bold border ' + (filter === kind ? 'bg-[#EA580C] text-white border-[#EA580C]' : 'bg-white text-[#1B2028] border-[#D6D6D0]')}>
+                {kind === 'all' ? tr('Toate', 'Все') : kind === 'photo' ? tr('Foto', 'Фото') : tr('Video', 'Видео')}
+              </button>)}
+            </div>
+          </div>
         </div>}
       </div>
       <dialog ref={dialog} onClose={() => setOpened(null)} onClick={e => { if (e.target === dialog.current) dialog.current?.close(); }}

@@ -24,13 +24,14 @@ import {
 } from './content';
 import {
   captureAttribution,
-  getAttribution,
   initTracking,
   trackEvent,
   trackPageView
 } from './tracking';
 
 export { trackEvent };
+
+const GOOGLE_QUOTE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScA9Kf2Fr64gWmxNxBExsAfmsShtP1T9xreSHyGvvs97kxBdw/viewform";
 
 export interface AppProps {
   initialLang?: Lang;
@@ -77,16 +78,7 @@ export default function App(props: AppProps) {
   const [activeArticleSlug, setActiveArticleSlug] = useState<string | null>(initialRoute.articleSlug);
   const [activeHubSlug, setActiveHubSlug] = useState<string | null>(initialRoute.hubSlug);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    format: 'Schimb Complet (8 ore)',
-    location: '',
-    details: '',
-    website: ''
-  });
+  const [selectedFormat, setSelectedFormat] = useState<string | null>(null);
 
   const t = UI_CONTENT[lang];
   const activeArticle: BlogArticle | undefined = activeArticleSlug
@@ -178,7 +170,7 @@ export default function App(props: AppProps) {
   };
 
   const scrollToContactWithFormat = (formatTitle: string) => {
-    setFormData((prev) => ({ ...prev, format: formatTitle }));
+    setSelectedFormat(formatTitle);
     if (activeArticleSlug || activeHubSlug) {
       setActiveArticleSlug(null);
       setActiveHubSlug(null);
@@ -200,55 +192,6 @@ export default function App(props: AppProps) {
         : 'Здравствуйте! Запрашиваю расчет стоимости услуг автокрана XCMG 25 тонн (automacara.md).';
     return `https://wa.me/37369547396?text=${encodeURIComponent(customText || defaultMsg)}`;
   };
-
-  const handleFormSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    trackEvent('submit_quote_form', {
-      format: formData.format,
-      location: formData.location || 'Chisinau',
-      lang
-    });
-
-    const payload = {
-      name: formData.name.trim(),
-      phone: formData.phone.trim(),
-      format: formData.format,
-      location: formData.location.trim() || 'mun. Chișinău',
-      details: formData.details.trim(),
-      website: formData.website,
-      lang,
-      pageUrl: typeof window !== 'undefined' ? window.location.href : 'https://automacara.md/',
-      attribution: getAttribution(),
-      submittedAt: new Date().toISOString()
-    };
-
-    const leadEndpoint =
-      typeof window !== 'undefined' && window.location.hostname.endsWith('.workers.dev')
-        ? '/api/lead'
-        : 'https://automacara-md.clubturistic.workers.dev/api/lead';
-
-    try {
-      const response = await fetch(leadEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!response.ok) {
-        throw new Error('Lead endpoint returned non-200');
-      }
-    } catch {
-      // Fallback: save locally & allow optional WhatsApp follow-up so the inquiry is never lost
-    } finally {
-      setSubmitting(false);
-      setSubmitted(true);
-    }
-  };
-
-  const whatsappSummaryText =
-    lang === 'ro'
-      ? `Bună ziua! Solicit estimare servicii automacara XCMG 25T (automacara.md):\n• Nume/Companie: ${formData.name}\n• Telefon: ${formData.phone}\n• Format: ${formData.format}\n• Locație: ${formData.location || 'Chișinău'}\n• Detalii: ${formData.details || '-'}`
-      : `Здравствуйте! Заявка на услуги автокрана XCMG 25Т (automacara.md):\n• Имя/Компания: ${formData.name}\n• Телефон: ${formData.phone}\n• Формат: ${formData.format}\n• Локация: ${formData.location || 'Кишинев'}\n• Детали: ${formData.details || '-'}`;
 
   return (
     <div className="min-h-screen bg-white text-[#1B2028] antialiased flex flex-col pb-16 md:pb-0">
@@ -1112,147 +1055,44 @@ export default function App(props: AppProps) {
                 {/* Right Column: Instant Lead Capture Form */}
                 <div className="lg:col-span-6">
                   <div className="bg-white text-[#1B2028] rounded-xl p-6 sm:p-8 shadow-xl border border-[#D6D6D0]">
-                    {submitted ? (
-                      <div className="py-6 text-center space-y-4">
-                        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
-                          <Check className="w-6 h-6 stroke-[2.5]" />
-                        </div>
-                        <h3 className="text-xl font-black text-[#1B2028]">{t.contact.successTitle}</h3>
-                        <p className="text-sm text-[#434A57] leading-relaxed max-w-md mx-auto">
-                          {t.contact.successDesc}
-                        </p>
-                        <div className="pt-2 flex flex-col sm:flex-row justify-center gap-3">
-                          <a
-                            href={getWhatsAppUrl(whatsappSummaryText)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => trackEvent('click_whatsapp', { placement: 'form_success', lang })}
-                            className="inline-flex items-center justify-center gap-2 bg-[#1B2028] hover:bg-[#2C333F] text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-md transition-colors"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                            <span>{t.contact.whatsappFollowup}</span>
-                          </a>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSubmitted(false);
-                              setFormData({
-                                name: '',
-                                phone: '',
-                                format: 'Schimb Complet (8 ore)',
-                                location: '',
-                                details: '',
-                                website: ''
-                              });
-                            }}
-                            className="inline-flex items-center justify-center px-4 py-2.5 rounded-md border border-[#D6D6D0] text-xs sm:text-sm font-bold text-[#434A57] hover:text-[#1B2028] cursor-pointer"
-                          >
-                            {t.contact.newRequestBtn}
-                          </button>
-                        </div>
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-xl font-black text-[#1B2028]">{t.contact.formTitle}</h3>
+                        <p className="text-xs sm:text-sm text-[#525866] mt-0.5">{t.contact.formSubtitle}</p>
                       </div>
-                    ) : (
-                      <form onSubmit={handleFormSubmit} className="space-y-4">
-                        <input
-                          type="text"
-                          name="website"
-                          value={formData.website}
-                          onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                          tabIndex={-1}
-                          autoComplete="off"
-                          aria-hidden="true"
-                          className="hidden"
-                        />
-                        <div>
-                          <h3 className="text-xl font-black text-[#1B2028]">{t.contact.formTitle}</h3>
-                          <p className="text-xs sm:text-sm text-[#525866] mt-0.5">{t.contact.formSubtitle}</p>
+                      {selectedFormat && (
+                        <div className="bg-[#F8F8F6] border border-[#D6D6D0] rounded-md p-3 text-sm">
+                          <span className="font-bold">{t.contact.fieldFormat}: </span>{selectedFormat}
+                          <p className="text-xs text-[#525866] mt-1">{lang === 'ro' ? 'Menționează formatul ales în detaliile cererii.' : 'Укажите выбранный формат в деталях заявки.'}</p>
                         </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs font-bold text-[#1B2028] mb-1">
-                              {t.contact.fieldName}
-                            </label>
-                            <input
-                              type="text"
-                              required
-                              placeholder={t.contact.fieldNamePlaceholder}
-                              value={formData.name}
-                              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                              className="w-full bg-[#F8F8F6] border border-[#D6D6D0] rounded-md px-3.5 py-2.5 text-sm text-[#1B2028] focus:outline-none focus:border-[#EA580C]"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-[#1B2028] mb-1">
-                              {t.contact.fieldPhone}
-                            </label>
-                            <input
-                              type="tel"
-                              required
-                              placeholder={t.contact.fieldPhonePlaceholder}
-                              value={formData.phone}
-                              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                              className="w-full bg-[#F8F8F6] border border-[#D6D6D0] rounded-md px-3.5 py-2.5 text-sm text-[#1B2028] focus:outline-none focus:border-[#EA580C]"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs font-bold text-[#1B2028] mb-1">
-                              {t.contact.fieldFormat}
-                            </label>
-                            <select
-                              value={formData.format}
-                              onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-                              className="w-full bg-[#F8F8F6] border border-[#D6D6D0] rounded-md px-3.5 py-2.5 text-sm text-[#1B2028] focus:outline-none focus:border-[#EA580C]"
-                            >
-                              {t.packages.items.map((p, i) => (
-                                <option key={i} value={p.title}>
-                                  {p.title}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-bold text-[#1B2028] mb-1">
-                              {t.contact.fieldLocation}
-                            </label>
-                            <input
-                              type="text"
-                              placeholder={t.contact.fieldLocationPlaceholder}
-                              value={formData.location}
-                              onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                              className="w-full bg-[#F8F8F6] border border-[#D6D6D0] rounded-md px-3.5 py-2.5 text-sm text-[#1B2028] focus:outline-none focus:border-[#EA580C]"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-[#1B2028] mb-1">
-                            {t.contact.fieldDetails}
-                          </label>
-                          <textarea
-                            rows={2}
-                            placeholder={t.contact.fieldDetailsPlaceholder}
-                            value={formData.details}
-                            onChange={(e) => setFormData({ ...formData, details: e.target.value })}
-                            className="w-full bg-[#F8F8F6] border border-[#D6D6D0] rounded-md px-3.5 py-2.5 text-sm text-[#1B2028] focus:outline-none focus:border-[#EA580C]"
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={submitting}
-                          className="w-full bg-[#EA580C] hover:bg-[#D9460F] disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-md flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
-                        >
-                          <Send className="w-4 h-4" />
-                          <span>{submitting ? t.contact.submittingBtn : t.contact.submitBtn}</span>
-                        </button>
-                      </form>
-                    )}
+                      )}
+                      <p className="text-sm text-[#434A57] leading-relaxed">
+                        {lang === 'ro'
+                          ? 'Completează numele, telefonul, locația și detaliile lucrării în formularul Google. Nu ai nevoie de cont Google.'
+                          : 'Укажите имя, телефон, место и детали работ в Google Форме. Аккаунт Google не требуется.'}
+                      </p>
+                      <a
+                        href={GOOGLE_QUOTE_FORM_URL}
+                        onClick={() => trackEvent('click_quote_google_form', { placement: 'contact', format: selectedFormat || 'unspecified', lang })}
+                        className="w-full bg-[#EA580C] hover:bg-[#D9460F] text-white font-bold text-sm py-3.5 rounded-md flex items-center justify-center gap-2 shadow-sm transition-colors"
+                      >
+                        <Send className="w-4 h-4" />
+                        <span>{lang === 'ro' ? 'Deschide formularul de ofertă' : 'Открыть форму заявки'}</span>
+                      </a>
+                      <p className="text-xs text-[#525866] text-center">
+                        {lang === 'ro' ? 'Confirmarea trimiterii apare în formularul Google.' : 'Подтверждение отправки появится в Google Форме.'}
+                      </p>
+                      <a
+                        href={getWhatsAppUrl(selectedFormat ? (lang === 'ro' ? 'Bună ziua! Solicit estimare: ' : 'Здравствуйте! Запрашиваю расчет: ') + selectedFormat : undefined)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackEvent('click_whatsapp', { placement: 'quote_alternative', lang })}
+                        className="w-full border border-[#D6D6D0] text-[#1B2028] hover:bg-[#F8F8F6] font-bold text-sm py-3 rounded-md flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>{lang === 'ro' ? 'Sau scrie pe WhatsApp' : 'Или напишите в WhatsApp'}</span>
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>

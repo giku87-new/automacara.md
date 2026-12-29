@@ -618,6 +618,8 @@ export default function App(props: AppProps) {
             </div>
           </section>
 
+          <Gallery lang={lang} />
+
           {/* SECTION 2: PARAMETRI TEHNICI — AUTOMACARA XCMG 25 TONE (#F4F4F2) */}
           <section id="specificatii" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -772,8 +774,6 @@ export default function App(props: AppProps) {
               </div>
             </div>
           </section>
-
-          <Gallery lang={lang} />
 
           {/* SECTION 4: FORMATE DE COLABORARE & ARIE DE ACOPERIRE (#F4F4F2) */}
           <section id="colaborare" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">

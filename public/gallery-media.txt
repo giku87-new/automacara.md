@@ -7,6 +7,14 @@
 # Originalul se încarcă numai la apăsare; playerul YouTube numai la apăsare.
 # Pentru video, poți utiliza aceeași miniatură și previzualizare; source = URL YouTube.
 # Nu adăuga link-uri demonstrative din exterior în producție.
+# Canalul oficial: @automacara — Shorts publicate în decembrie 2026.
+Lucrări – decembrie 2026 | video | /gallery/yt-S3UCVoZXpbg-thumb.webp | /gallery/yt-S3UCVoZXpbg-preview.webp | https://www.youtube.com/shorts/S3UCVoZXpbg | Lucrare — 27 decembrie 2026 | Работа — 27 декабря 2026
+Lucrări – decembrie 2026 | video | /gallery/yt-5pD5jFARB7Q-thumb.webp | /gallery/yt-5pD5jFARB7Q-preview.webp | https://www.youtube.com/shorts/5pD5jFARB7Q | Lucrare — 25 decembrie 2026 | Работа — 25 декабря 2026
+Lucrări – decembrie 2026 | video | /gallery/yt-3UjLJpV6SCs-thumb.webp | /gallery/yt-3UjLJpV6SCs-preview.webp | https://www.youtube.com/shorts/3UjLJpV6SCs | Lucrare — 23 decembrie 2026 | Работа — 23 декабря 2026
+Lucrări – decembrie 2026 | video | /gallery/yt-LrbVOpD0zPM-thumb.webp | /gallery/yt-LrbVOpD0zPM-preview.webp | https://www.youtube.com/shorts/LrbVOpD0zPM | Lucrare — 21 decembrie 2026 (1) | Работа — 21 декабря 2026 (1)
+Lucrări – decembrie 2026 | video | /gallery/yt-s4Bmp7z2sIw-thumb.webp | /gallery/yt-s4Bmp7z2sIw-preview.webp | https://www.youtube.com/shorts/s4Bmp7z2sIw | Lucrare — 21 decembrie 2026 (2) | Работа — 21 декабря 2026 (2)
+Lucrări – decembrie 2026 | video | /gallery/yt-6K3tcnZN9pA-thumb.webp | /gallery/yt-6K3tcnZN9pA-preview.webp | https://www.youtube.com/shorts/6K3tcnZN9pA | Lucrare — 19 decembrie 2026 | Работа — 19 декабря 2026
+
 Utilajul nostru | photo | /gallery/crane-hero-thumb.webp | /gallery/crane-hero-preview.webp | /crane-hero.jpg | Automacara XCMG 25 Tone | Автокран XCMG 25 тонн
 Utilajul nostru | photo | /gallery/crane-container-thumb.webp | /gallery/crane-container-preview.webp | /crane-container.jpg | Operațiuni de ridicare | Подъёмные работы
 # Exemplu (înlocuiește ID_UL_VIDEO cu linkul propriu și elimină #):

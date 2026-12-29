@@ -533,7 +533,7 @@ export default function App(props: AppProps) {
         /* MAIN 6-SECTION LANDING PAGE */
         <main className="flex-1">
           {/* SECTION 1: CRANE-FIRST HERO SHOWCASE (IMAGE FIRST ON BOTH MOBILE & WEB) */}
-          <section className="bg-white pt-3 pb-10 sm:pt-5 sm:pb-14 border-b border-[#E4E4E0]">
+          <section className="bg-white pt-3 pb-4 sm:pt-5 sm:pb-6 border-b border-[#E4E4E0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
               {/* 1A. TOP CRANE VISUAL SHOWCASE — FIRST ELEMENT UNDER HEADER */}
               <figure className="relative rounded-xl overflow-hidden border border-[#D6D6D0] bg-[#1B2028] shadow-md">
@@ -574,8 +574,14 @@ export default function App(props: AppProps) {
                   </div>
                 </div>
               </figure>
+            </div>
+          </section>
 
-              {/* 1B. DIRECTLY ATTACHED TITLE & ACTION BAR (ABOVE THE FOLD) */}
+          <Gallery lang={lang} />
+
+          {/* 1B. INTRODUCTORY TITLE & ACTION BAR AFTER GALLERY */}
+          <section className="bg-white py-7 sm:py-10 border-b border-[#E4E4E0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="bg-[#F8F8F6] border border-[#D6D6D0] rounded-xl p-5 sm:p-7 lg:p-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                   <div className="lg:col-span-7 space-y-2.5">
@@ -617,8 +623,6 @@ export default function App(props: AppProps) {
               </div>
             </div>
           </section>
-
-          <Gallery lang={lang} />
 
           {/* SECTION 2: PARAMETRI TEHNICI — AUTOMACARA XCMG 25 TONE (#F4F4F2) */}
           <section id="specificatii" className="bg-[#F4F4F2] py-14 sm:py-20 border-b border-[#E4E4E0]">

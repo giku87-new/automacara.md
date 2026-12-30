@@ -480,6 +480,7 @@ export default function App(props: AppProps) {
                   <div key={idx} className="bg-white border border-[#D6D6D0] rounded-lg overflow-hidden">
                     <button
                       type="button"
+                      aria-expanded={openFaq === idx}
                       onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
                       className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1B2028] hover:bg-[#F8F8F6] cursor-pointer"
                     >
@@ -490,11 +491,9 @@ export default function App(props: AppProps) {
                         }`}
                       />
                     </button>
-                    {openFaq === idx && (
-                      <div className="px-5 pb-4 pt-1 text-sm sm:text-base text-[#434A57] border-t border-[#E4E4E0] leading-relaxed">
-                        {item.a}
-                      </div>
-                    )}
+                    <div hidden={openFaq !== idx} className="px-5 pb-4 pt-1 text-sm sm:text-base text-[#434A57] border-t border-[#E4E4E0] leading-relaxed">
+                      {item.a}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -939,6 +938,7 @@ export default function App(props: AppProps) {
                   >
                     <button
                       type="button"
+                      aria-expanded={openFaq === idx}
                       onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
                       className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1B2028] hover:bg-[#F8F8F6] transition-colors cursor-pointer"
                     >
@@ -949,11 +949,9 @@ export default function App(props: AppProps) {
                         }`}
                       />
                     </button>
-                    {openFaq === idx && (
-                      <div className="px-5 pb-4 pt-1 text-sm sm:text-base text-[#434A57] border-t border-[#E4E4E0] leading-relaxed">
-                        {item.a}
-                      </div>
-                    )}
+                    <div hidden={openFaq !== idx} className="px-5 pb-4 pt-1 text-sm sm:text-base text-[#434A57] border-t border-[#E4E4E0] leading-relaxed">
+                      {item.a}
+                    </div>
                   </div>
                 ))}
               </div>

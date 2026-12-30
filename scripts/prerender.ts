@@ -16,6 +16,8 @@ if (!fs.existsSync(templatePath)) {
 
 const baseTemplate = fs.readFileSync(templatePath, 'utf-8');
 const TODAY = '2026-12-08';
+// All page schemas were corrected on 30 December; article publication dates are unchanged.
+const SEO_LAST_UPDATED = '2026-12-30';
 
 function escapeHtml(str: string): string {
   return str
@@ -120,7 +122,67 @@ function buildPageHtml(opts: {
       /<meta property="og:locale" content="ro_MD" \/>/,
       `<meta property="og:locale" content="ru_MD" />`
     );
+    html = html.replace(
+      /<meta property="og:locale:alternate" content="ru_MD" \/>/,
+      '<meta property="og:locale:alternate" content="ro_MD" />'
+    );
   }
+  if (imageUrl.endsWith('/crane-container.jpg')) {
+    html = html.replace('<meta property="og:image:height" content="960" />', '<meta property="og:image:height" content="1707" />');
+  }
+  html = html.replace(
+    /<meta property="og:image:alt" content="[^"]*" \/>/,
+    `<meta property="og:image:alt" content="${escapeHtml(opts.title)}" />`
+  );
+
+  // Each URL describes only the content actually present on that page.
+  // Keep the stable business identity; use the visible, localized FAQ on homepages.
+  const isHomepage = opts.canonicalUrl === 'https://automacara.md/' || opts.canonicalUrl === 'https://automacara.md/ru/';
+  html = html.replace(
+    /(<script id="schema-jsonld" type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
+    (_match, start: string, json: string, end: string) => {
+      const data = JSON.parse(json);
+      const graph = data['@graph'].filter((node: { '@type': string }) =>
+        node['@type'] !== 'FAQPage' && (isHomepage || node['@type'] !== 'Blog')
+      );
+      const business = graph.find((node: { '@type': string }) => node['@type'] === 'LocalBusiness');
+      business.sameAs = ['https://www.youtube.com/@automacara'];
+      if (isHomepage) {
+        const blog = graph.find((node: { '@type': string }) => node['@type'] === 'Blog');
+        if (blog) {
+          blog['@id'] = opts.canonicalUrl + '#blog';
+          blog.inLanguage = opts.lang === 'ro' ? 'ro-MD' : 'ru-MD';
+          blog.name = UI_CONTENT[opts.lang].blog.title;
+          blog.blogPost = BLOG_ARTICLES.map((article) => ({
+            '@type': 'BlogPosting',
+            headline: opts.lang === 'ro' ? article.titleRo : article.titleRu,
+            url: opts.canonicalUrl + 'blog/' + article.slug + '/',
+            datePublished: article.datePublished,
+            author: { '@id': 'https://automacara.md/#business' }
+          }));
+        }
+        graph.push({
+          '@type': 'WebSite',
+          '@id': 'https://automacara.md/#website',
+          url: 'https://automacara.md/',
+          name: 'automacara.md',
+          publisher: { '@id': 'https://automacara.md/#business' },
+          inLanguage: ['ro-MD', 'ru-MD']
+        }, {
+          '@type': 'FAQPage',
+          '@id': opts.canonicalUrl + '#faq',
+          url: opts.canonicalUrl,
+          inLanguage: opts.lang === 'ro' ? 'ro-MD' : 'ru-MD',
+          mainEntity: UI_CONTENT[opts.lang].faq.items.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a }
+          }))
+        });
+      }
+      return start + JSON.stringify({ ...data, '@graph': graph }).replace(/</g, '\\u003c') + end;
+    }
+  );
 
   if (opts.extraSchemaJson) {
     html = html.replace(
@@ -364,6 +426,7 @@ const llmsTxt = [
   '- Telefon principal (Apel / WhatsApp / Viber): +373 69 547 396 (069 547 396)',
   '- Telefon secundar: +373 69 497 778 (069 497 778)',
   '- Email: contact@automacara.md',
+  '- [Canalul YouTube oficial — lucrări reale](https://www.youtube.com/@automacara)',
   '- Autorizare: Operator atestat INST (Inspectoratul Național pentru Supraveghere Tehnică, RM)',
   '- Formate de colaborare: Intervenție Rapidă (2–3 ore), Schimb Complet (8 ore), Proiecte B2B / Termen Lung (estimare personalizată la cerere)',
   '',
@@ -514,7 +577,7 @@ ${sitemapEntries
     <xhtml:link rel="alternate" hreflang="ro-MD" href="${e.ro}" />
     <xhtml:link rel="alternate" hreflang="ru-MD" href="${e.ru}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${e.ro}" />
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${SEO_LAST_UPDATED}</lastmod>
     <changefreq>${e.freq}</changefreq>
     <priority>${e.priority}</priority>
   </url>`
